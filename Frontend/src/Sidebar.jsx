@@ -1,3 +1,4 @@
+
 import "./Sidebar.css";
 import logo1 from "./assets/img2.png";
 import { useContext, useEffect } from "react";
@@ -9,11 +10,10 @@ function Sidebar() {
 
     const getAllThreads = async () => {
         try {
-            const response = await fetch("http://localhost:8080/api/thread");
+            const response = await fetch("https://sigmagpt-backend-svk0.onrender.com/api/thread");
             const res = await response.json();
             const filteredData = res.map(thread => ({threadId: thread.threadId, title: thread.title}));
-            //console.log(filteredData);
-           setAllThreads(filteredData);
+            setAllThreads(filteredData);
         } catch(err) {
             console.log(err);
         }
@@ -35,7 +35,7 @@ function Sidebar() {
         setCurrThreadId(newThreadId);
 
         try {
-            const response = await fetch(`http://localhost:8080/api/thread/${newThreadId}`);
+            const response = await fetch(`https://sigmagpt-backend-svk0.onrender.com/api/thread/${newThreadId}`);
             const res = await response.json();
             console.log(res);
             setPrevChats(res);
@@ -48,11 +48,10 @@ function Sidebar() {
 
     const deleteThread = async (threadId) => {
         try {
-            const response = await fetch(`http://localhost:8080/api/thread/${threadId}`, {method: "DELETE"});
+            const response = await fetch(`https://sigmagpt-backend-svk0.onrender.com/api/thread/${threadId}`, {method: "DELETE"});
             const res = await response.json();
             console.log(res);
 
-            //updated threads re render
             setAllThreads(prev => prev.filter(thread => thread.threadId !== threadId));
 
             if(threadId === currThreadId){
@@ -65,37 +64,33 @@ function Sidebar() {
 
     return (
         <section className="sidebar">
-            {/* new chat button */}
             <button onClick={createNewChat}>
-                  <img src={logo1} alt="Sigma GPT" className="logo"></img>
-                 <span><i className="fa-solid fa-pen-to-square"></i></span>
+                <img src={logo1} alt="Sigma GPT" className="logo"></img>
+                <span><i className="fa-solid fa-pen-to-square"></i></span>
             </button>
 
-            {/*history */}
             <ul className="history">
-               {
-                allThreads?.map((thread, idx) => (
-                    <li key={idx}
-                       onClick={() => changeThread(thread.threadId)}
-                       className={thread.threadId === currThreadId ? "highlighted": " "}
-                    >
-                        {thread.title}
-                        <i class="fa-solid fa-trash"
-                        onClick={(e) => {
-                            e.stopPropagation(); //stop event bubbling
-                            deleteThread(thread.threadId);
-                        }}
-                        ></i>
-                    </li>
-                ))
-               }
+                {
+                    allThreads?.map((thread, idx) => (
+                        <li key={idx}
+                            onClick={() => changeThread(thread.threadId)}
+                            className={thread.threadId === currThreadId ? "highlighted": " "}
+                        >
+                            {thread.title}
+                            <i className="fa-solid fa-trash"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteThread(thread.threadId);
+                                }}
+                            ></i>
+                        </li>
+                    ))
+                }
             </ul>
 
-
-            {/* sign */}
-           <div className="sign">
-              <p>Built by Tarique</p> 
-           </div>  
+            <div className="sign">
+                <p>Built by Tarique</p>
+            </div>
         </section>
     )
 }
